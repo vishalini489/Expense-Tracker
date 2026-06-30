@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <!-- Spring Boot 3.4.x ships with Lombok 1.18.34 which supports Java 21+ -->
+    <version>3.4.5</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.expensetracker</groupId>
+  <artifactId>expense-tracker-backend</artifactId>
+  <version>1.0.0</version>
+  <name>expense-tracker-backend</name>
+  <description>Expense Tracker REST API</description>
+
+  <properties>
+    <!-- Target Java 21 LTS — fully supported by Spring Boot 3.4 and Lombok 1.18.34 -->
+    <!-- If your IDE / JAVA_HOME is on Java 26, change this to 21 AND
+         point your Project SDK to a JDK 21 installation in IDE settings -->
+    <java.version>21</java.version>
+    <!-- Pin Lombok explicitly to guarantee the Java 21-compatible version -->
+    <lombok.version>1.18.34</lombok.version>
+  </properties>
+
+  <dependencies>
+
+    <!-- Spring Web -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- Spring Data JPA -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <!-- Bean Validation (@Valid, @NotBlank, @DecimalMin …) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- MySQL Connector/J -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- Lombok — annotation processor; excluded from fat-jar -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <version>${lombok.version}</version>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- Test -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+  </dependencies>
+
+  <build>
+    <plugins>
+
+      <!--
+        maven-compiler-plugin
+        ─────────────────────
+        The ExceptionInInitializerError / TypeTag::UNKNOWN crash happens when
+        javac is Java 26 but the Lombok annotation processor was compiled
+        against an older internal javac API (TypeTag class).
+
+        Fix 1 (preferred): switch your project JDK to Java 21 in IDE settings.
+        Fix 2 (fallback):  the <compilerArgs> below pass -release 21 so javac
+                           only uses the stable public API surface even when
+                           invoked from a Java 26 JDK.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <!-- version inherited from spring-boot-starter-parent -->
+        <configuration>
+          <source>${java.version}</source>
+          <target>${java.version}</target>
+          <release>${java.version}</release>
+          <!-- Enable Lombok annotation processor explicitly -->
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+          </annotationProcessorPaths>
+          <compilerArgs>
+            <!-- Suppress warnings about internal APIs accessed by older libs -->
+            <arg>-Xlint:-options</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+
+      <!-- Spring Boot fat-jar; Lombok excluded (compile-time only) -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+
+    </plugins>
+  </build>
+
+</project>
